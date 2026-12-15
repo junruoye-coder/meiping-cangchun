@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三维把玩 · 梅瓶藏春</title>
+<style>
+  html,body{margin:0;height:100%;background:#f3efe3;font-family:"Songti SC","STSong","SimSun",serif}
+  .bar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#f5f1e7;border-bottom:1px solid #1b3a8c22;position:relative;z-index:2}
+  .bar .t{font-size:14px;letter-spacing:.12em;color:#1b3a8c}
+  .back{display:inline-flex;align-items:center;gap:8px;border:1px solid #c9a96a;background:#c9a96a1a;color:#1b3a8c;font-size:13px;letter-spacing:.14em;padding:8px 18px;border-radius:3px;text-decoration:none;transition:all .3s}
+  .back:hover{background:#c9a96a;color:#fff;box-shadow:0 0 14px #c9a96a88}
+  iframe{position:absolute;inset:52px 0 0;width:100%;height:calc(100% - 52px);border:0}
+</style>
+</head>
+<body>
+<div class="bar"><span class="t" id="t">三维把玩</span><a class="back" href="index.html">← 返回</a></div>
+<iframe id="f" title="藏品三维模型"></iframe>
+<script>
+var allow=['J331','J326','J327','J332','J333'];
+var secs=['home','guide','collection','detail','patterns'];
+var qs=new URLSearchParams(location.search);
+var m=qs.get('m'); if(allow.indexOf(m)<0)m='J333';
+var back=qs.get('back'); if(secs.indexOf(back)<0)back='home';
+var piece=parseInt(qs.get('piece')); if(isNaN(piece)||piece<0||piece>4)piece=0;
+var names={J331:'青花“大明万历年制”款四爱图梅瓶',J326:'青花“一路清廉”婴戏图梅瓶',J327:'青花“莲升三级”婴戏图梅瓶',J332:'青花西溪问樵图梅瓶',J333:'青花携酒寻芳（携琴访友）图梅瓶'};
+document.getElementById('t').textContent=(names[m]||'梅瓶')+' · 拖拽旋转 / 滚轮缩放';
+document.getElementById('f').src='viewer.html?m='+m;
+document.querySelector('.back').href='index.html?piece='+piece+'#'+back;
+</script>
+</body>
+</html>

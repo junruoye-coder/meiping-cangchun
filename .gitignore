@@ -1,0 +1,16 @@
+# 未使用的本地素材 / 临时文件，不入库
+media/
+images/archive/
+images/piece-*.jpg
+images/meiping-01.jpg
+images/background.png.PNG
+images/figure.png.PNG
+images/figure_tint.png.PNG
+images/kinkaku.png.PNG
+images/kinkaku_tint.png.PNG
+images/skeleton.png.PNG
+images/IMG_5782.PNG
+images/IMG_5783.PNG
+*.ps1
+index.backup.html
+index.posters.html

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>三维把玩 · 梅瓶藏春</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#f3efe3}
+  #c{width:100%;height:100%;display:block;cursor:grab}
+  #c:active{cursor:grabbing}
+  .hint{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);font:12px "Songti SC","SimSun",serif;letter-spacing:.14em;color:#64718c;background:#f5f1e7cc;padding:6px 14px;border-radius:3px;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hint">拖拽旋转 · 滚轮缩放</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/MTLLoader.js"></script>
+<script src="vendor/OBJLoader.js"></script>
+<script>
+var allow=['J331','J326','J327','J332','J333'];
+var m=new URLSearchParams(location.search).get('m'); if(allow.indexOf(m)<0)m='J333';
+var canvas=document.getElementById('c');
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setClearColor(0xf3efe3,1);
+var scene=new THREE.Scene();
+var camera=new THREE.OrthographicCamera(-1,1,1,-1,0.001,10000);
+camera.position.set(0,0,100);
+scene.add(new THREE.AmbientLight(0xffffff,0.55));
+[[1,1,2,0.85],[-1.5,0.6,1,0.45],[0,-1,-1,0.25],[0,0,2,0.3]].forEach(function(p){var l=new THREE.DirectionalLight(0xffffff,p[3]);l.position.set(p[0],p[1],p[2]);scene.add(l)});
+var model=null;
+function fit(){ if(!model)return; var w=innerWidth,h=innerHeight; renderer.setSize(w,h,false);
+  var size=new THREE.Box3().setFromObject(model).size();
+  var i=size.x,t=h/w*i; if(t<size.y){t=size.y;i=w/h*t;} var n=Math.max(t,i);
+  camera.left=-0.8*i;camera.right=0.8*i;camera.top=0.8*t;camera.bottom=-0.8*t;camera.position.set(0,0,1.75*n);camera.updateProjectionMatrix(); }
+new THREE.MTLLoader().setPath('models/'+m+'/').load(m+'.mtl',function(mats){ mats.preload();
+  new THREE.OBJLoader().setMaterials(mats).setPath('models/'+m+'/').load(m+'.obj',function(obj){ model=obj; scene.add(obj); fit(); }); });
+addEventListener('resize',fit);
+var drag=false,px=0,py=0;
+canvas.addEventListener('pointerdown',function(e){drag=true;px=e.clientX;py=e.clientY;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',function(e){ if(!drag||!model)return; model.rotation.y+=(e.clientX-px)*0.006; model.rotation.x=Math.max(-0.6,Math.min(0.6,model.rotation.x+(e.clientY-py)*0.004)); px=e.clientX;py=e.clientY; });
+canvas.addEventListener('pointerup',function(){drag=false});
+canvas.addEventListener('wheel',function(e){ e.preventDefault(); camera.zoom=Math.max(0.5,Math.min(4,camera.zoom*(e.deltaY<0?1.1:0.9))); camera.updateProjectionMatrix(); },{passive:false});
+(function loop(){ requestAnimationFrame(loop); renderer.render(scene,camera); })();
+</script>
+</body>
+</html>
